@@ -79,7 +79,8 @@ export function ToothDecorations({
       )}
 
       {(tools.has("QUARTER_CIRCLE_INNER") ||
-        tools.has("QUARTER_CIRCLE_OUTER")) &&
+        tools.has("QUARTER_CIRCLE_OUTER") ||
+        tools.has("TWO_CIRCLES")) &&
         (() => {
           const r = bbox.width * 0.3;
           const arcY = bbox.y + bbox.height + 10;
@@ -107,15 +108,31 @@ export function ToothDecorations({
                 </g>
               )}
               {tools.has("QUARTER_CIRCLE_OUTER") && (
+                <>
+                  <g transform={`rotate(${baseRotation + 180}, ${cx}, ${cy})`}>
+                    <path
+                      d={arcPath}
+                      fill="none"
+                      stroke="black"
+                      strokeWidth={2.5}
+                      strokeLinecap="round"
+                      vectorEffect="non-scaling-stroke"
+                    />
+                  </g>
+                  <g transform={`rotate(${baseRotation}, ${cx}, ${cy})`}>
+                    <path
+                      d={arcPath}
+                      fill="none"
+                      stroke="black"
+                      strokeWidth={2.5}
+                      strokeLinecap="round"
+                      vectorEffect="non-scaling-stroke"
+                    />
+                  </g>
+                </>
+              )}
+              {tools.has("TWO_CIRCLES") && (
                 <g transform={`rotate(${baseRotation + 180}, ${cx}, ${cy})`}>
-                  <path
-                    d={arcPath}
-                    fill="none"
-                    stroke="black"
-                    strokeWidth={2.5}
-                    strokeLinecap="round"
-                    vectorEffect="non-scaling-stroke"
-                  />
                   <circle
                     cx={startX}
                     cy={arcY}
@@ -134,15 +151,31 @@ export function ToothDecorations({
                   />
                 </g>
               )}
-              {tools.has("PIN") && (
-                <path
-                  d="M 40 27 A 16 16 0 1 0 8 27 A 16 16 0 1 0 40 27 M 40 26 H 73 V 29 H 40 Z"
-                  fill="#000"
-                />
-              )}
             </>
           );
         })()}
+
+      {tools.has("BIG_CIRCLE") && (
+        <ellipse
+          cx={cx}
+          cy={cy}
+          rx={bbox.width / 2 + 4}
+          ry={bbox.height / 2 + 4}
+          fill="none"
+          stroke="black"
+          strokeWidth={2}
+          vectorEffect="non-scaling-stroke"
+        />
+      )}
+
+      {tools.has("PIN") && (
+        <g transform={`translate(${cx}, ${cy}) scale(0.4) translate(-24, -27)`}>
+          <path
+            d="M 40 27 A 16 16 0 1 0 8 27 A 16 16 0 1 0 40 27 M 40 26 H 73 V 29 H 40 Z"
+            fill="#000"
+          />
+        </g>
+      )}
     </g>
   );
 }

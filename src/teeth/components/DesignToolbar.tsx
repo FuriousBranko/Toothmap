@@ -7,6 +7,9 @@ const TOOLS: Array<{ id: DesignTool; label: string }> = [
   { id: "SLASH_RED", label: "Red slash /" },
   { id: "QUARTER_CIRCLE_INNER", label: "Quarter circle (inner)" },
   { id: "QUARTER_CIRCLE_OUTER", label: "Quarter circle (outer)" },
+  { id: "TWO_CIRCLES", label: "Two circles" },
+  { id: "BIG_CIRCLE", label: "Circle around tooth" },
+  { id: "PIN", label: "Pin" },
 ];
 
 export function DesignToolbar({

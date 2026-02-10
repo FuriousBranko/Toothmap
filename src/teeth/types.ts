@@ -11,6 +11,8 @@ export type DesignTool =
   | "SLASH_RED"
   | "QUARTER_CIRCLE_INNER"
   | "QUARTER_CIRCLE_OUTER"
+  | "TWO_CIRCLES"
+  | "BIG_CIRCLE"
   | "PIN";
 
 export type ToothDesignState = Record<ToothId, Set<DesignTool>>;
