@@ -8,7 +8,10 @@ export type DesignTool =
   | "X_CENTER"
   | "ICON_CENTER"
   | "ICON_INNER_EDGE"
-  | "SLASH_RED";
+  | "SLASH_RED"
+  | "QUARTER_CIRCLE_INNER"
+  | "QUARTER_CIRCLE_OUTER"
+  | "PIN";
 
 export type ToothDesignState = Record<ToothId, Set<DesignTool>>;
 
@@ -34,4 +37,18 @@ export type RealisticTooth = {
   outlinePath: string;
   shadowPath: string;
   lineHighlightPath: string | string[];
+};
+
+export type ExportedToothData = {
+  toothId: ToothId;
+  toothType: string;
+  quadrant: 1 | 2 | 3 | 4;
+  chainInfo: {
+    isInChain: boolean;
+    positionInChain: number | null;
+    totalInChain: number;
+    previousTooth: ToothId | null;
+    nextTooth: ToothId | null;
+  };
+  appliedTools: DesignTool[];
 };

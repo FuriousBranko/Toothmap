@@ -5,6 +5,8 @@ const TOOLS: Array<{ id: DesignTool; label: string }> = [
   { id: "ICON_CENTER", label: "Icon in center" },
   { id: "ICON_INNER_EDGE", label: "Icon on inner edge" },
   { id: "SLASH_RED", label: "Red slash /" },
+  { id: "QUARTER_CIRCLE_INNER", label: "Quarter circle (inner)" },
+  { id: "QUARTER_CIRCLE_OUTER", label: "Quarter circle (outer)" },
 ];
 
 export function DesignToolbar({

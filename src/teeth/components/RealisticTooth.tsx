@@ -124,6 +124,7 @@ export function RealisticTooth({
         tools={appliedTools}
         bbox={bbox}
         innerEdgeSide={tooth.innerEdge}
+        positionInQuadrant={tooth.positionInQuadrant}
       />
     </g>
   );

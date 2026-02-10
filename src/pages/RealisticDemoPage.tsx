@@ -1,11 +1,19 @@
 import { RealisticTeethDiagram } from "../teeth/components/RealisticTeethDiagram";
+import type { ExportedToothData } from "../teeth/types";
 
 export function RealisticDemoPage() {
+  const handleExportData = (data: ExportedToothData[]) => {
+    console.log("Exported tooth data:", data);
+    alert(
+      `Exported ${data.length} teeth with applied data!\n\nCheck the console for details.`
+    );
+  };
+
   return (
     <div style={{ display: "grid", gap: 14 }}>
       <h2 style={{ marginTop: 0 }}>Realistic Teeth Demo</h2>
 
-      <RealisticTeethDiagram mode="combined" />
+      <RealisticTeethDiagram mode="combined" onExportData={handleExportData} />
 
       <div className="card">
         <h3>About this demo</h3>
