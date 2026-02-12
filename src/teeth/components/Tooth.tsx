@@ -4,7 +4,6 @@ import { ToothDecorations } from "./ToothDecorations";
 
 export function Tooth({
   toothId,
-  selectedInChain,
   appliedTools,
   innerEdgeSide,
   onClickTooth,
@@ -36,8 +35,8 @@ export function Tooth({
       ref={rootRef}
       data-tooth-id={toothId}
       onClick={() => onClickTooth(toothId)}
-      style={{ cursor: "pointer" }}
-      opacity={selectedInChain ? 1 : 0.75}
+      style={{ cursor: "pointer", zIndex: 0 }}
+      opacity={0.5}
     >
       {children}
       <ToothDecorations

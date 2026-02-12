@@ -2,6 +2,7 @@ import type { ExportedToothData } from "../types";
 
 interface ToothInfoTableProps {
   teethData: ExportedToothData[];
+  selectedPairs?: Set<string>;
 }
 
 function formatToolNames(tools: string[]): string {
@@ -27,8 +28,11 @@ function getQuadrantName(quadrant: 1 | 2 | 3 | 4): string {
   return names[quadrant];
 }
 
-export function ToothInfoTable({ teethData }: ToothInfoTableProps) {
-  if (teethData.length === 0) {
+export function ToothInfoTable({ teethData, selectedPairs }: ToothInfoTableProps) {
+  const pairsArray = selectedPairs ? Array.from(selectedPairs).sort() : [];
+  const hasData = teethData.length > 0 || pairsArray.length > 0;
+
+  if (!hasData) {
     return (
       <div className="card" style={{ minHeight: 200 }}>
         <h3>Affected Teeth</h3>
@@ -91,6 +95,29 @@ export function ToothInfoTable({ teethData }: ToothInfoTableProps) {
           ))}
         </tbody>
       </table>
+
+      {pairsArray.length > 0 && (
+        <>
+          <h3 style={{ marginTop: 16 }}>Selected Pairs ({pairsArray.length})</h3>
+          <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
+            {pairsArray.map((pair) => (
+              <span
+                key={pair}
+                style={{
+                  padding: "4px 10px",
+                  borderRadius: 12,
+                  background: "#4CAF50",
+                  color: "white",
+                  fontSize: 13,
+                  fontWeight: 500,
+                }}
+              >
+                {pair}
+              </span>
+            ))}
+          </div>
+        </>
+      )}
     </div>
   );
 }

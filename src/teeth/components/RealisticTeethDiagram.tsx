@@ -1,12 +1,72 @@
-import React, { useCallback, useMemo, useRef } from "react";
-import type { DesignTool, ToothId, ExportedToothData } from "../types";
+import React, {
+  useCallback,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
+import type {
+  DesignTool,
+  ToothId,
+  ExportedToothData,
+  RealisticTooth as RealisticToothType,
+} from "../types";
 import { useTeethChain } from "../hooks/useTeethChain";
 import { useToothDesign } from "../hooks/useTeethDesign";
 import { ConnectionsLayer } from "./ConnectionsLayer";
 import { DesignToolbar } from "./DesignToolbar";
-import { RealisticTooth } from "./RealisticTooth";
+import { RealisticTooth, QUADRANT_CONFIG } from "./RealisticTooth";
 import { realisticTeeth } from "../data/realisticTeethData";
 import { ToothInfoTable } from "./ToothInfoTable";
+import { InterToothCircles } from "./InterToothCircles";
+
+// Text in Q2/Q3/Q4 gets flipped by the quadrant transform — undo that for readability
+const QUADRANT_TEXT_UNFLIP: Record<number, string> = {
+  1: "",
+  2: "scale(-1, 1)",
+  3: "scale(-1, -1)",
+  4: "scale(1, -1)",
+};
+
+function ToothLabel({ tooth }: { tooth: RealisticToothType }) {
+  const pathRef = useRef<SVGPathElement>(null);
+  const [center, setCenter] = useState<{ x: number; y: number } | null>(null);
+
+  useLayoutEffect(() => {
+    if (!pathRef.current) return;
+    try {
+      const b = pathRef.current.getBBox();
+      setCenter({ x: b.x + b.width / 2, y: b.y + b.height / 2 });
+    } catch {
+      // ignore
+    }
+  }, []);
+
+  const config = QUADRANT_CONFIG[tooth.quadrant];
+  const unflip = QUADRANT_TEXT_UNFLIP[tooth.quadrant];
+
+  return (
+    <g transform={config.transform}>
+      {/* Hidden path used only for bbox measurement */}
+      <path ref={pathRef} d={tooth.outlinePath} fill="none" stroke="none" />
+      {center && (
+        <text
+          x={center.x}
+          y={center.y}
+          textAnchor="middle"
+          dominantBaseline="central"
+          fontSize={35}
+          fontWeight="bold"
+          fill="#555"
+          style={{ userSelect: "none" }}
+          transform={`translate(${center.x}, ${center.y}) ${unflip} translate(${-center.x}, ${-center.y})`}
+        >
+          {tooth.id}
+        </text>
+      )}
+    </g>
+  );
+}
 
 type Mode = "chainOnly" | "toolsOnly" | "combined";
 
@@ -23,6 +83,16 @@ export function RealisticTeethDiagram({
 
   const chainEnabled = mode === "chainOnly" || mode === "combined";
   const toolsEnabled = mode === "toolsOnly" || mode === "combined";
+
+  const [selectedPairs, setSelectedPairs] = useState<Set<string>>(new Set());
+  const togglePair = useCallback((key: string) => {
+    setSelectedPairs((prev) => {
+      const next = new Set(prev);
+      if (next.has(key)) next.delete(key);
+      else next.add(key);
+      return next;
+    });
+  }, []);
 
   const { selected, pairs, toggleToothInChain, clearChain } = useTeethChain();
 
@@ -155,35 +225,55 @@ export function RealisticTeethDiagram({
             </button>
           </div>
         )}
+        <div className="flex p-5 gap-4">
+          <svg
+            ref={svgRef}
+            viewBox="0 0 819 1388"
+            style={{ width: "30vw", height: "auto", overflow: "visible" }}
+          >
+            <g id="teeth">
+              {realisticTeeth.map((tooth) => (
+                <RealisticTooth
+                  key={tooth.id}
+                  tooth={tooth}
+                  toothId={tooth.id}
+                  selectedInChain={
+                    chainEnabled ? selected.includes(tooth.id) : false
+                  }
+                  appliedTools={
+                    toolsEnabled ? getToothTools(tooth.id) : new Set()
+                  }
+                  onClickTooth={onClickTooth}
+                />
+              ))}
+            </g>
 
-        <svg
-          ref={svgRef}
-          viewBox="0 0 819 1388"
-          style={{ width: "100%", height: "auto", overflow: "visible" }}
-        >
-          <g id="teeth">
-            {realisticTeeth.map((tooth) => (
-              <RealisticTooth
-                key={tooth.id}
-                tooth={tooth}
-                toothId={tooth.id}
-                selectedInChain={
-                  chainEnabled ? selected.includes(tooth.id) : false
-                }
-                appliedTools={
-                  toolsEnabled ? getToothTools(tooth.id) : new Set()
-                }
-                onClickTooth={onClickTooth}
-              />
-            ))}
-          </g>
+            {/* Miniature label-only teeth in the center gap */}
+            <g
+              transform="translate(210, 347) scale(0.55) translate(-205, -347)"
+              opacity={0.7}
+            >
+              {realisticTeeth.map((tooth) => (
+                <ToothLabel key={`label-${tooth.id}`} tooth={tooth} />
+              ))}
+            </g>
 
-          {chainEnabled && <ConnectionsLayer svgRef={svgRef} pairs={pairs} />}
-        </svg>
+            {chainEnabled && <ConnectionsLayer svgRef={svgRef} pairs={pairs} />}
+
+            <InterToothCircles
+              svgRef={svgRef}
+              selectedPairs={selectedPairs}
+              onTogglePair={togglePair}
+              placementMode="fixed"
+            />
+          </svg>
+          {/* Right Column: Info Table */}
+          <ToothInfoTable
+            teethData={affectedTeeth}
+            selectedPairs={selectedPairs}
+          />
+        </div>
       </div>
-
-      {/* Right Column: Info Table */}
-      <ToothInfoTable teethData={affectedTeeth} />
     </div>
   );
 }

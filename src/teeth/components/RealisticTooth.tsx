@@ -1,9 +1,14 @@
 import { useLayoutEffect, useRef, useState } from "react";
-import type { BBox, DesignTool, RealisticTooth as RealisticToothType, ToothId } from "../types";
+import type {
+  BBox,
+  DesignTool,
+  RealisticTooth as RealisticToothType,
+  ToothId,
+} from "../types";
 import { ToothDecorations } from "./ToothDecorations";
 
 // Quadrant configuration matching react-odontogram layout
-const QUADRANT_CONFIG = {
+export const QUADRANT_CONFIG = {
   1: {
     // Upper Right - no transform
     baseX: 100,
@@ -33,7 +38,6 @@ const QUADRANT_CONFIG = {
 export function RealisticTooth({
   tooth,
   toothId,
-  selectedInChain,
   appliedTools,
   onClickTooth,
 }: {
@@ -95,25 +99,21 @@ export function RealisticTooth({
       data-tooth-id={toothId}
       onClick={() => onClickTooth(toothId)}
       style={{ cursor: "pointer", transition: "opacity 0.2s" }}
-      opacity={selectedInChain ? 1 : 0.75}
-      transform={config.transform}
+      transform={config.transform || undefined}
     >
       {/* Shadow layer for depth */}
-      <path
-        d={shadowPath}
-        fill="rgba(0, 0, 0, 0.15)"
-        stroke="none"
-      />
+      <path d={shadowPath} fill="rgba(0, 0, 0, 0.15)" stroke="none" />
 
       {/* Main outline */}
       <path
         d={outlinePath}
-        fill="#f5f5f5"
+        fill="#fff"
         stroke="#333"
         strokeWidth={2}
         strokeLinecap="round"
         strokeLinejoin="round"
         vectorEffect="non-scaling-stroke"
+        opacity={0.4}
       />
 
       {/* Highlight lines */}

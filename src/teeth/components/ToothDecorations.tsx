@@ -165,6 +165,7 @@ export function ToothDecorations({
           stroke="black"
           strokeWidth={2}
           vectorEffect="non-scaling-stroke"
+          style={{ zIndex: 1000 }}
         />
       )}
 

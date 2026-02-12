@@ -5,14 +5,17 @@ export function CombinedDemoPage() {
   const handleExportData = (data: ExportedToothData[]) => {
     console.log("Exported tooth data:", data);
     alert(
-      `Exported ${data.length} teeth with applied data!\n\nCheck the console for details.`
+      `Exported ${data.length} teeth with applied data!\n\nCheck the console for details.`,
     );
   };
 
   return (
     <>
       <h2>Combined Demo (Chain + Tools)</h2>
-      <RealisticTeethDiagram mode="combined" onExportData={handleExportData} />
+      <RealisticTeethDiagram
+        mode="combined"
+        onExportData={handleExportData}
+      />
     </>
   );
 }
